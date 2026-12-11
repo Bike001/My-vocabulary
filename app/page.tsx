@@ -321,8 +321,8 @@ export default function App() {
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
     if (!start.horizontal) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe.current = null; return; }
-      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.3) { swipe.current = null; return; }
+      if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy)) return;
       start.horizontal = true;
       suppressTap.current = true;
       setDragging(true);
@@ -339,7 +339,7 @@ export default function App() {
     if (!t) return;
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
-    if (Math.abs(dx) < 35 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+    if (Math.abs(dx) < 18 || Math.abs(dx) < Math.abs(dy)) return;
     suppressTap.current = true;
     if (dx < 0) moveCard(1);
     else if (position > 0) moveCard(-1);
