@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Search,
   ChevronRight,
+  ChevronLeft,
   Pencil,
   Check,
   Cloud,
@@ -353,7 +354,7 @@ export default function App() {
   function markDone(c: Entry) {
     void transaction(async () => {
       await save(replace({...c, done: true}));
-      if (review && mode === "scheduled") {
+      if (review) {
         setQueue(q => q.filter(id => id !== c.id));
         setPosition(p => queue.slice(0, p).filter(id => id !== c.id).length);
         reveal(false);
@@ -768,9 +769,11 @@ export default function App() {
                     </>
                   )}
                 </div>
+                <div style={{ position: "relative" }}>
                 <section
                   className="paper study grid gap-4 text-center"
                   style={review ? {
+                    paddingInline: 48,
                     touchAction: "pan-y pinch-zoom",
                     transform: `translateX(${drag}px)`,
                     transition: dragging ? "none" : "transform 180ms ease-out",
@@ -875,15 +878,32 @@ export default function App() {
                     </>
                   )}
                 </section>
-                {review && (
-                  <div className="flex flex-wrap gap-2">
-                    <button className="soft" disabled={position === 0} onClick={() => moveCard(-1)}>Previous</button>
-                    <button className="soft" onClick={() => moveCard(1)}>{position + 1 === queue.length ? "Finish" : "Next"}</button>
-                    {mode === "free" && <button onClick={() => reviewAgain(card)}>Review again now</button>}
-                  </div>
+                {review && ([-1, 1] as const).map(direction => (
+                  <button
+                    key={direction}
+                    className="soft"
+                    aria-label={direction < 0 ? "Previous card" : position + 1 === queue.length ? "Finish review" : "Next card"}
+                    disabled={busy || (direction < 0 && position === 0)}
+                    onClick={() => moveCard(direction)}
+                    style={{
+                      position: "absolute", top: "50%",
+                      ...(direction < 0 ? { left: 4 } : { right: 4 }),
+                      transform: "translateY(-50%)", zIndex: 2,
+                      width: 44, height: 44, padding: 0, borderRadius: "50%",
+                      boxShadow: "0 2px 8px #19194318",
+                    }}
+                  >
+                    {direction < 0 ? <ChevronLeft size={25} /> : <ChevronRight size={25} />}
+                  </button>
+                ))}
+                </div>
+                {review && !card.done && complete(card) && (
+                  <button className="soft w-full" disabled={busy} onClick={() => markDone(card)}><Check size={18} /> Done</button>
                 )}
+                {review && card.done && <small className="text-center">✓ Done</small>}
+                {review && mode === "free" && <button onClick={() => reviewAgain(card)}>Review again now</button>}
                 {!review && complete(card) && <button className="soft" onClick={() => reviewAgain(card)}>{card.done ? "Move back to review" : "Review again now"}</button>}
-                {(!review || (mode === "scheduled" && revealed)) && !card.done && complete(card) && <button className="soft" onClick={() => markDone(card)}>✓ Done</button>}
+                {!review && !card.done && complete(card) && <button className="soft" onClick={() => markDone(card)}>✓ Done</button>}
                 {!review && card.done && <p>Done · Excluded from scheduled review</p>}
                 {review && mode === "scheduled" && revealed && !card.done && Date.parse(card.schedule.due) > now && <p>This card is not due yet. Use Next or wait until its scheduled time.</p>}
                 {review && mode === "scheduled" && revealed && !card.done && Date.parse(card.schedule.due) <= now && (
