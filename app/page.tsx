@@ -83,6 +83,12 @@ export default function App() {
   const [starred, star] = useState(false);
   const [now, tick] = useState(0);
   const [revealed, reveal] = useState(false);
+  const [mode, setMode] = useState<"menu" | "scheduled" | "free">("menu");
+  const [queue, setQueue] = useState<string[]>([]);
+  const [position, setPosition] = useState(0);
+  const [practiceTag, setPracticeTag] = useState("");
+  const [practiceFavorites, setPracticeFavorites] = useState(false);
+  const [randomOrder, setRandomOrder] = useState(false);
   const [incoming, preview] = useState<Library & { textOnly?: boolean }>();
   const lock = useRef(false);
   const epoch = useRef(0);
@@ -90,6 +96,9 @@ export default function App() {
   const selected = cards.find((c) => c.id === id);
   function navigate(name: string, nextId = "") {
     go(name);
+    setMode("menu");
+    setQueue([]);
+    setPosition(0);
     select(nextId);
     reveal(false);
     notify("");
@@ -274,7 +283,31 @@ export default function App() {
     0,
   );
   const review = screen === "Review";
-  const card = review ? due[0] : selected;
+  const practiceCards = cards.filter(c => complete(c) && (!practiceTag || c.tag === practiceTag) && (!practiceFavorites || c.fav));
+  const card = review ? (mode === "menu" ? undefined : cards.find(c => c.id === queue[position])) : selected;
+  function startReview(kind: "scheduled" | "free") {
+    const ids = (kind === "scheduled" ? due : practiceCards).map(c => c.id);
+    if (kind === "free" && randomOrder) {
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+    }
+    setQueue(ids);
+    setPosition(0);
+    reveal(false);
+    setMode(kind);
+  }
+  function moveCard(offset: number) {
+    setPosition(p => Math.max(0, Math.min(queue.length, p + offset)));
+    reveal(false);
+  }
+  function reviewAgain(c: Entry) {
+    void transaction(async () => {
+      await save(replace({...c, schedule: {...c.schedule, due: new Date().toISOString()}}));
+      notify("Word added to scheduled review.");
+    });
+  }
   const visible = cards.filter(
     (c) =>
       (!starred || c.fav) &&
@@ -460,13 +493,13 @@ export default function App() {
                     )}
                     <button
                       onClick={() =>
-                        navigate(due.length ? "Review" : "Add Word")
+                        navigate(cards.length ? "Review" : "Add Word")
                       }
                     >
                       {due.length
                         ? "Start review"
                         : cards.length
-                          ? "Add a word"
+                          ? "Free practice"
                           : "Add your first word"}
                       <ArrowRight size={17} />
                     </button>
@@ -641,10 +674,24 @@ export default function App() {
               </>
             )}
             {review && !card && (
-              <>
-                <h1>All caught up</h1>
+              <section className="paper grid gap-4">
+                <h1>{mode === "menu" ? "Review" : "Session complete"}</h1>
+                <p>{cards.length} saved words · {due.length} due</p>
+                {mode !== "menu" && <p>{queue.length} cards in this session.</p>}
+                <h2>Scheduled review</h2>
+                {!due.length && <p>{next ? "All caught up. Next review " + new Date(next).toLocaleString() : "No reviewable words yet."}</p>}
+                <button className="primary" disabled={!due.length} onClick={() => startReview("scheduled")}>Start scheduled review</button>
+                <h2>Free practice</h2>
+                <p>Practice without changing your review schedule.</p>
+                <label>Tag<select value={practiceTag} onChange={e => setPracticeTag(e.target.value)}>
+                  <option value="">All tags</option>
+                  {Array.from(new Set(cards.map(c => c.tag).filter(Boolean))).map(t => <option key={t}>{t}</option>)}
+                </select></label>
+                <label>Favorites only <input type="checkbox" checked={practiceFavorites} onChange={e => setPracticeFavorites(e.target.checked)} /></label>
+                <label>Random order <input type="checkbox" checked={randomOrder} onChange={e => setRandomOrder(e.target.checked)} /></label>
+                <button className="soft" disabled={!practiceCards.length} onClick={() => startReview("free")}>Start free practice ({practiceCards.length})</button>
                 <button onClick={() => navigate("Home")}>Back to Home</button>
-              </>
+              </section>
             )}
             {(review || screen === "Detail") && card && (
               <>
@@ -654,7 +701,7 @@ export default function App() {
                       <button onClick={() => navigate("Home")}>
                         ‹ End review
                       </button>
-                      <small>{due.length} ready</small>
+                      <small>{mode === "free" ? "Free practice" : "Scheduled"} · {position + 1} of {queue.length} · {due.length} due</small>
                     </>
                   ) : (
                     <>
@@ -749,7 +796,15 @@ export default function App() {
                     </>
                   )}
                 </section>
-                {review && revealed && (
+                {review && mode === "free" && (
+                  <div className="flex flex-wrap gap-2">
+                    <button className="soft" disabled={position === 0} onClick={() => moveCard(-1)}>Previous</button>
+                    <button className="soft" onClick={() => moveCard(1)}>{position + 1 === queue.length ? "Finish" : "Next"}</button>
+                    <button onClick={() => reviewAgain(card)}>Review again now</button>
+                  </div>
+                )}
+                {!review && complete(card) && <button className="soft" onClick={() => reviewAgain(card)}>Review again now</button>}
+                {review && mode === "scheduled" && revealed && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {choices(card, new Date(now)).map(
                       ({ rating, interval }) => (
@@ -777,7 +832,7 @@ export default function App() {
                                   ],
                                 }),
                               );
-                              reveal(false);
+                              moveCard(1);
                             })
                           }
                         >
