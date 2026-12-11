@@ -100,11 +100,12 @@ export function choices(c: Entry, now: Date) {
   );
   return ([1, 2, 3, 4] as Grade[]).map((rating) => {
     const card = outcomes[rating].card;
+    if (rating === 1) card.due = new Date(+now + 1000);
     const minutes = Math.round((+card.due - +now) / 60000);
     return {
       rating,
       interval:
-        minutes < 60
+        rating === 1 ? "1 sec" : minutes < 60
           ? minutes + " min"
           : minutes < 1440
             ? Math.round(minutes / 60) + " hr"
