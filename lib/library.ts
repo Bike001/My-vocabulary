@@ -54,6 +54,7 @@ export const entry = fields.extend({
   id: z.uuid(),
   created: date,
   fav: z.boolean(),
+  done: z.boolean().optional(),
   schedule,
   history: z.array(event),
 });
@@ -78,6 +79,7 @@ export function makeCard(values: typeof blank): Entry {
     ...values,
     id: crypto.randomUUID(),
     fav: false,
+    done: false,
     created: new Date().toISOString(),
     schedule: JSON.parse(JSON.stringify(createEmptyCard())),
     history: [],
