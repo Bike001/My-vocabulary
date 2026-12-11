@@ -1,0 +1,33 @@
+MY VOCABULARY   /   Product requirements   /   v1
+10 December 2026
+
+Purpose
+A private English vocabulary collection for one learner. Capture an expression while reading on iPhone or Mac, understand its meaning in context, and recall it later on either device.
+
+Starting preferences
+American English with IPA and audio. Show English and Simplified Chinese together. Offer Traditional Chinese and a choice of English term, Chinese meaning or English definition as the review prompt. Start with five reviews per day. The goal measures progress and never limits practice. These defaults are adjustable. Support everyday, professional and advanced reading vocabulary in one collection.
+
+01   Home
+Show the local date, reviews completed toward the daily goal, cards ready now, and the newest entries. Start a review in one action. When caught up, show the next review time or invite the learner to add a first word. A day rolls over at local midnight.
+
+02   Add Word
+Accept a word, phrase or idiom from typing, paste or a user-initiated Apple Shortcut. Accept an optional original sentence. Preserve its wording separately from generated examples. Save capture before requesting generation. Show a pending card immediately. Use context to select the intended sense. Generate editable English and Chinese meanings, American IPA, part of speech and three natural examples. Play American speech on demand. Show a retry action after failure. Preserve manual edits on retry.
+Ignore case, repeated spaces and surrounding whitespace when checking duplicates. Offer the existing entry and allow another sense with distinct context. Repeated requests for one capture must create only one card.
+
+03   My Vocabulary
+Show newest first. Search terms, meanings and tags. Combine tag and favorite filters, clear filters, open an entry and edit all learning content. Edits retain review history. Keep incomplete entries visible and out of review until a meaning is available. Distinguish an empty collection from zero search matches.
+
+04   Review
+Show due cards first, then new cards. Hide the answer until requested. A reverse prompt must conceal the term and its audio. Show meanings, original context, pronunciation and examples on reveal. Offer Again, Hard, Good and Easy with predicted next intervals. Use FSRS in production. Save each rating with a unique event ID, timestamp, card version and resulting scheduling state. Count each successful rating once. Resume after interruption. Refresh stale cards before accepting conflicting ratings on another device.
+
+05   Settings and ownership
+Set the daily goal, Chinese script and review direction. Export a versioned UTF-8 JSON backup including entries, original sentences, tags, favorites, preferences, review events and schedules. Validate before import, preview conflicts and merge without silent overwrites. Allow a private owner to sign out and revoke capture access.
+
+Privacy and synchronization
+Use one owner account and restrict every database row to that owner. Keep AI credentials on the server. Rate-limit Shortcut access and restrict it to capture. Send only the selected term and optional sentence for generation. Synchronize saved changes automatically when online and on return to the app. Show pending or failed saves and retry safely. Full offline study is outside the first release.
+
+Release checks
+Capture a phrase on iPhone, find it on Mac, edit the translation and confirm it on iPhone. Repeat with an idiom via clipboard. Simulate generation failure and retry. Reject unauthorized reads and duplicate capture retries. Review on both devices and verify one consistent schedule. Restore a backup into an empty account and compare entries and review histories. Check keyboard navigation, screen-reader labels, large text and touch controls on both devices.
+
+Prototype boundary
+The five-screen prototype uses local sample cards, manual entry, browser speech, local JSON transfer and illustrative review intervals. Its daily progress starts with sample reviews. It demonstrates the interactions before live generation, sign-in, cloud sync, Shortcuts and FSRS integration. Use sample data for evaluation.

@@ -1,0 +1,247 @@
+@import "tailwindcss";
+body {
+  background: #f5f6fb;
+  color: #21243b;
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e6e7ed;
+}
+.shell {
+  max-width: 1140px;
+  margin: auto;
+  padding: 16px 4%;
+}
+.brand,
+nav,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.65px;
+}
+.brand span {
+  background: linear-gradient(145deg, #887eff, #4534bc);
+  color: white;
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font: italic bold 25px Georgia;
+}
+button {
+  font-weight: 550;
+  cursor: pointer;
+  color: #5146c9;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  transition: background 0.15s;
+}
+button:hover,
+.soft,
+[aria-current] {
+  background: #edecff;
+  color: #5047cc;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.primary {
+  background: #5549d4;
+  color: white;
+}
+.primary:hover {
+  background: #4137b8;
+  color: white;
+}
+nav button {
+  color: #63697e;
+  font-size: 14px;
+}
+main {
+  max-width: 860px;
+  padding: 36px 4% 70px;
+  margin: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+h1 {
+  font-size: clamp(26px, 4vw, 33px);
+  font-weight: 690;
+  letter-spacing: -1.2px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+small {
+  display: block;
+  font-size: 14px;
+  color: #62687d;
+  font-weight: 400;
+}
+.paper,
+.hero {
+  background: white;
+  padding: 24px;
+  border-radius: 22px;
+  box-shadow: 0 3px 14px #19194306;
+  min-width: 0;
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 100% 115%, #998bff 0 25%, transparent 25.4%),
+    radial-gradient(ellipse at 95% 130%, #7769ed 0 43%, transparent 43.4%),
+    linear-gradient(115deg, #39329e, #6254dd);
+  color: white;
+  padding: 32px;
+}
+.hero button {
+  background: white;
+  color: #4034ac;
+  margin-top: 19px;
+  padding-inline: 20px;
+}
+.ring {
+  flex: none;
+  width: 132px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 9px;
+}
+.ring div {
+  background: #554bc4;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 13px;
+}
+.ring b {
+  font-size: 25px;
+}
+.entry {
+  display: block;
+  text-align: left;
+  color: inherit;
+  padding: 14px 0;
+  font-size: 17px;
+}
+.entry:hover {
+  background: white;
+  color: #5047cc;
+}
+.icon {
+  color: #7c8294;
+}
+.paper.divide-y {
+  padding-block: 5px;
+}
+input,
+select {
+  display: block;
+  background: white;
+  max-width: 100%;
+  border: 1px solid #dfe1ed;
+  padding: 11px 13px;
+  border-radius: 12px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 5px;
+}
+label {
+  font-weight: 550;
+  min-width: 0;
+}
+label small {
+  margin-top: 7px;
+}
+.study {
+  padding: 42px 6%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.study h1 {
+  font:
+    500 clamp(28px, 5vw, 42px) Georgia,
+    serif;
+}
+blockquote {
+  color: #62687d;
+  font-style: italic;
+}
+@media (max-width: 920px) {
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  nav button {
+    flex: 1;
+  }
+  .shell {
+    padding-bottom: 6px;
+  }
+}
+@media (max-width: 600px) {
+  nav {
+    gap: 0;
+  }
+  nav button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 2px;
+    padding: 6px 3px;
+    flex: auto;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .shell {
+    gap: 10px;
+  }
+  .hero {
+    padding: 18px;
+  }
+  .hero button {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .ring {
+    width: 89px;
+    padding: 6px;
+  }
+  .ring b {
+    font-size: 19px;
+  }
+  .ring div {
+    font-size: 11px;
+  }
+  .paper {
+    padding: 18px;
+  }
+  main {
+    padding-top: 18px;
+  }
+  .primary {
+    padding-inline: 11px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+}

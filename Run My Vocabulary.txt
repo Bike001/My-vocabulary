@@ -1,0 +1,21 @@
+MY VOCABULARY — LOCAL APP
+
+Open Terminal and run
+cd "/Users/yusoo/Documents/ChatGPT/My Vocabulary"
+npm run dev
+
+Open http://127.0.0.1:3000 on this Mac. Stop with Control-C.
+For a production build, run npm run build and then npm start.
+Use Node 22.13 or newer for a fresh npm ci. The current checkout includes a project-local Node 22 runtime.
+
+Local use
+The loopback server stores cards in .data/vocabulary.sqlite. Anyone with access to this Mac's local server can open the collection. Settings exports a JSON backup. To transfer prototype entries, export from index.html and import via Settings. Prototype review dates are replaced with fresh FSRS schedules.
+
+Optional cloud configuration
+Create one password user in Supabase Auth and disable public signups. Run supabase/setup.sql in the SQL editor. Copy .env.example to .env.local and fill in the Supabase URL, publishable key, service role key and the owner's Auth user UUID. Keep server keys private. Rebuild and restart after changing configuration. Export local data before switching and import the backup in the cloud session. Each change uses a revision check on the collection. Reload a conflicting session before reapplying an edit.
+
+Optional definitions
+Set OPENAI_API_KEY on the server and restart. New entries with blank meanings are saved first. Use Generate missing fields on an existing card to complete it. Only the term and original sentence are sent for generation.
+
+Optional Apple Shortcut
+Choose a random CAPTURE_TOKEN of at least 32 characters and restart. Configure Get Contents of URL with POST /api/library on the app's origin, Authorization header Bearer followed by a space and the token, and JSON fields word and optional context. Capture stores the entry for later completion. Rotate or remove the token to revoke access. iPhone capture requires a reachable HTTPS deployment. Keep the service role and AI keys out of Shortcuts.

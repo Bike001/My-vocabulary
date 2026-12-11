@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Vocabulary</title>
+<style>body{margin:0;background:#f5f6fa}body>div{max-width:1080px;margin:auto}</style>
+<div id="my-vocab"></div>
+<style>
+#my-vocab{color-scheme:light dark;--paper:light-dark(white,#202128);--ink:light-dark(#202339,#f6f7ff);--dim:light-dark(#64697d,#b8bfd2);--line:light-dark(#e8e9f0,#393b47);--bg:light-dark(#f5f6fa,#14151a);--blue:light-dark(#5047ce,#b2acff);--soft:light-dark(#eeedff,#333150);background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;container-type:inline-size;overflow-wrap:anywhere}
+#my-vocab *{box-sizing:border-box}
+#my-vocab :is(h1,h2,h3,p){margin:0}
+#my-vocab h1{font-size:32px;letter-spacing:-1.2px}
+#my-vocab h2{font-size:20px;letter-spacing:-.5px}
+#my-vocab :is(button,input,textarea,select){font:inherit;color:inherit;border:0;border-radius:12px;background:transparent;min-height:44px;padding:9px 13px;min-width:0}
+#my-vocab button{cursor:pointer;font-weight:550;color:var(--blue)}
+#my-vocab button:hover{filter:brightness(.9);background-color:var(--soft)}
+#my-vocab .primary{background:#5449d6;color:white;padding-inline:20px}
+#my-vocab .bar,#my-vocab .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#my-vocab .bar{padding:16px 4%;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}
+#my-vocab .brand{font-size:18px;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}
+#my-vocab .logo{background:linear-gradient(145deg,#877dff,#4836c4);border-radius:11px;color:white;width:35px;height:35px;display:grid;place-items:center;font:italic bold 25px Georgia}
+#my-vocab nav{display:flex;gap:4px}
+#my-vocab nav button{color:var(--dim);font-size:14px}
+#my-vocab .active,#my-vocab .soft{background:var(--soft);color:var(--blue)}
+#my-vocab main{max-width:860px;margin:auto;padding:32px 5% 44px;display:grid;gap:20px;min-height:520px;align-content:start;grid-template-columns:minmax(0,1fr)}
+#my-vocab .panel{background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 3px 14px #19194306}
+#my-vocab .hero{background:radial-gradient(ellipse at 100% 115%,#998bff 0 25%,transparent 25.4%),radial-gradient(ellipse at 95% 130%,#7769ed 0 43%,transparent 43.4%),linear-gradient(115deg,#39329e,#6254dd);color:white;display:flex;justify-content:space-between;align-items:center;padding:30px;gap:14px}
+#my-vocab .hero button{background:white;color:#4034ac;margin-top:19px;padding-inline:20px}
+#my-vocab .ring{flex:none;width:124px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#b8ffdf var(--progress),#ffffff36 0);padding:9px}
+#my-vocab .ring div{background:#5a50cc;height:100%;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:13px}
+#my-vocab .ring b{font-size:25px}
+#my-vocab small,#my-vocab .muted{font-size:14px;color:var(--dim)}
+#my-vocab .item+.item{border-top:1px solid var(--line)}
+#my-vocab .entry{text-align:left;flex:1;color:var(--ink);padding:13px 0;font-size:17px}
+#my-vocab .entry small{display:block;font-weight:400}
+#my-vocab .star{font-size:23px;color:var(--dim)}
+#my-vocab .gold{color:#df9112}
+#my-vocab .list{padding:4px 20px}
+#my-vocab .stack{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+#my-vocab :is(input,select,textarea){display:block;background:var(--paper);border:1px solid var(--line);width:100%;font-size:16px;margin-top:4px}
+#my-vocab label{display:block;font-size:14px;font-weight:500}
+#my-vocab .wrap{flex-wrap:wrap;justify-content:flex-start}
+#my-vocab .study{text-align:center;padding-block:36px}
+#my-vocab .study h1{font:500 36px Georgia,serif}
+#my-vocab .examples{padding-left:22px;margin:0;text-align:left}
+#my-vocab li{padding:5px}
+#my-vocab .ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#my-vocab .ratings small{display:block}
+#my-vocab [hidden]{display:none}
+@container(max-width:790px){#my-vocab nav{order:3;width:100%;justify-content:space-between}#my-vocab nav button{padding:7px;font-size:13px}#my-vocab .bar{padding-bottom:5px}#my-vocab main{padding-top:20px;gap:15px}}
+@container(max-width:520px){#my-vocab .hero{padding:18px;gap:6px}#my-vocab .ring{width:90px;padding:6px}#my-vocab .ring b{font-size:20px}#my-vocab .ring div{font-size:11px}#my-vocab h1{font-size:26px}#my-vocab .ratings{grid-template-columns:1fr 1fr}#my-vocab .brand{font-size:16px}#my-vocab .primary{padding-inline:12px}#my-vocab .tag{display:none}#my-vocab .panel{border-radius:17px}#my-vocab .hero button{padding-inline:12px}#my-vocab .bar{gap:4px}#my-vocab nav{gap:0}#my-vocab nav button{padding-inline:4px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('my-vocab')
+const catalog=[
+['nuance','noun','/ˈnuːɑːns/','A small difference in meaning, feeling or tone.','细微差别','細微差別','Reading','She caught every nuance of his reply.','The translation loses a subtle nuance.','His tone added nuance to the story.'],
+['on the same page','idiom','/ɑn ðə seɪm peɪdʒ/','Sharing the same understanding of a situation.','达成共识','達成共識','Work','Are we on the same page about the deadline?','The meeting got us all on the same page.','We’re finally on the same page.'],
+['resilient','adjective','/rɪˈzɪljənt/','Able to recover quickly after difficulty.','有韧性的','有韌性的','Everyday','Children can be remarkably resilient.','The team stayed resilient under pressure.','A resilient garden survives dry summers.'],
+['bring up','phrasal verb','/brɪŋ ʌp/','To introduce a topic in conversation.','提起','提起','Everyday','Can I bring up a concern?','She brought up the cost.','Let’s bring it up tomorrow.'],
+['candid','adjective','/ˈkændɪd/','Honest and direct.','坦率的','坦率的','Work','I appreciate your candid feedback.','We had a candid discussion.','He was candid about his concerns.'],
+['discrepancy','noun','/dɪˈskrepənsi/','A difference between things that should agree.','差异；出入','差異；出入','Work','I noticed a discrepancy in the bill.','The audit revealed a discrepancy.','Can you explain the discrepancy between the totals?'],
+['serendipity','noun','/ˌserənˈdɪpəti/','The luck of finding something good by chance.','意外的幸运','意外的幸運','Reading','We met through pure serendipity.','Serendipity led me to this book.','Research leaves room for serendipity.']]
+const keys=['term','type','ipa','en','zh','tw','tag','a','b','c','context']
+const card=row=>Object.fromEntries(keys.map((k,i)=>[k,row[i]||'']))
+const day=()=>new Date().toDateString()
+const initial={cards:catalog.slice(0,5).map((row,i)=>({...card(row),fav:i===0||i===3,due:i<3?0:Date.now()+86400000})),goal:5,count:2,date:day(),script:'zh',prompt:'term'}
+let state=initial
+try{state=JSON.parse(localStorage.getItem('vocab-demo-v1'))||initial}catch{}
+let page='Home',selected=-1,shown=false,query='',tag='',favorites=false,message=''
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ')
+const chinese=c=>c[state.script]||c.zh||c.tw
+const ready=()=>state.cards.filter(c=>c.due<=Date.now()&&(c.en||chinese(c))).sort((a,b)=>a.due-b.due)
+function save(){
+ try{localStorage.setItem('vocab-demo-v1',JSON.stringify(state))}catch{message='Session only. Export your cards before closing.'}
+}
+const button=(label,action,style='')=>`<button type="button" data-action="${esc(action)}" class="${style}">${label}</button>`
+const options=(values,current)=>values.map(([v,label])=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(label)}</option>`).join('')
+function list(cards){
+ return cards.map(c=>{
+ const i=state.cards.indexOf(c)
+ return `<div class="row item"><button class="entry" data-action="open:${i}">${esc(c.term)}<small>${esc([c.type,chinese(c)||c.en||'Needs a definition'].filter(Boolean).join(' · '))}</small></button><small class="tag">${esc(c.tag)}</small><button class="star ${c.fav?'gold':''}" aria-label="Favorite ${esc(c.term)}" aria-pressed="${!!c.fav}" data-action="star:${i}">${c.fav?'★':'☆'}</button></div>`
+ }).join('')||'<p style="padding:18px">No matches. Try another search or clear the filters.</p>'
+}
+function home(){
+ const n=ready().length
+ const next=Math.min(...state.cards.map(c=>c.due).filter(t=>t>Date.now()))
+ return `<div><p class="muted">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h1>Today</h1></div>
+ <section class="panel hero"><div><p>Daily review</p><h1>${n?n+' card'+(n===1?'':'s')+' ready':'All caught up'}</h1>${n?button('Start review &nbsp; →','Review'):(isFinite(next)?'<p>Next review '+new Date(next).toLocaleString()+'</p>':'')+button('Add word','Add Word')}</div>
+ <div class="ring" style="--progress:${Math.min(100,state.count/state.goal*100)}%"><div><b>${state.count}/${state.goal}</b>Daily goal</div></div></section>
+ <div class="row"><h2>Recently added</h2>${button('View all &nbsp; ›','My Vocabulary')}</div><section class="panel list">${list(state.cards.slice(0,4))}</section>`
+}
+function filtered(){
+ return list(state.cards.filter(c=>(!favorites||c.fav)&&(!tag||c.tag===tag)&&norm([c.term,c.en,c.zh,c.tw,c.tag].join(' ')).includes(norm(query))))
+}
+function library(){
+ return `<h1>My Vocabulary</h1><input id="search" type="search" aria-label="Search vocabulary" placeholder="Search words, meanings or tags" value="${esc(query)}"><div class="row wrap"><select style="width:auto;max-width:100%" id="tag" aria-label="Filter by tag">${options([['','All tags'],...[...new Set(state.cards.map(c=>c.tag).filter(Boolean))].map(t=>[t,t])],tag)}</select>${button('★ Favorites','favorites',favorites?'active':'')}${button('Clear','clear')}</div><section id="results" class="panel list">${filtered()}</section>`
+}
+function editor(){
+ const c=state.cards[selected]||card([])
+ const labels=['Word, phrase or idiom','Part of speech','American IPA','English definition','Simplified Chinese','Traditional Chinese','Tag','Example 1','Example 2','Example 3','Original sentence (optional)']
+ const field=i=>`<label>${labels[i]}<input name="${keys[i]}" value="${esc(c[keys[i]])}" ${i===0?'required':''}></label>`
+ return `<h1>${selected<0?'Add Word':'Edit card'}</h1><form class="panel stack" id="editor">${field(0)}${field(10)}${selected<0?`<div class="row wrap">${button('Generate sample','generate','soft')}<small>Try “discrepancy” or “serendipity”.</small></div>`:''}<div id="feedback" role="status"></div>${[3,4,5,1,2,6,7,8,9].map(field).join('')}<div class="row"><button class="primary">Save card</button>${button('Cancel',selected<0?'Home':'detail')}</div></form>`
+}
+function detail(c,review=false){
+ if(!c)return '<h1>All caught up</h1>'+button('Back to Home','Home','primary')
+ const prompt=(state.prompt==='zh'?chinese(c):c[state.prompt])||c.term
+ const reveal=!review||shown
+ return `<div class="row">${button(review?'‹ End review':'‹ My Vocabulary',review?'Home':'My Vocabulary')} ${review?'<small>'+ready().length+' ready</small>':button('Edit','edit','soft')}</div>
+ <section class="panel study stack"><small>${esc(c.tag)}</small><h1>${esc(reveal?c.term:prompt)}</h1>
+ ${reveal||prompt===c.term?`<div>${esc(c.type)} &nbsp; ${esc(c.ipa)} ${button('Listen','speak','soft')}</div>`:''}
+ ${reveal?`<h2>${esc(chinese(c))}</h2><p>${esc(c.en||(!chinese(c)?'Edit this card to add a definition.':''))}</p>${c.context?'<p class="muted">“'+esc(c.context)+'”</p>':''}<ol class="examples">${[c.a,c.b,c.c].filter(Boolean).map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>`:button('Show answer','reveal','primary')}</section>
+ ${review&&shown?`<div class="ratings">${['Again','Hard','Good','Easy'].map((r,i)=>button(r+'<small>'+['1 min','10 min','1 day','4 days'][i]+'</small>','rate:'+i,'soft')).join('')}</div><small>Sample intervals</small>`:''}`
+}
+function settings(){
+ return `<h1>Settings</h1><section class="panel stack"><h2>Learning</h2><label>Daily review goal<select id="goal">${options([5,10,15,20,30].map(n=>[n,n+' cards']),state.goal)}</select></label><label>Chinese script<select id="script">${options([['zh','Simplified 简体'],['tw','Traditional 繁體']],state.script)}</select></label><label>Front of card<select id="prompt">${options([['term','English term'],['zh','Chinese meaning'],['en','English definition']],state.prompt)}</select></label></section>
+ <section class="panel stack"><h2>Vocabulary data</h2><p>${state.cards.length} entries · Local prototype</p><small>Import adds new terms and skips existing ones. Preferences stay on this device.</small>${button('Export vocabulary (.json)','export','soft')}<label>Import vocabulary<input type="file" accept=".json" id="import"></label></section>`
+}
+let current
+function render(){
+ if(state.date!==day()){state.date=day();state.count=0}
+ if(page==='Review'&&!shown)current=ready()[0]
+ const view={'Home':home,'My Vocabulary':library,'Add Word':editor,edit:editor,detail:()=>detail(state.cards[selected]),Review:()=>detail(current,true),Settings:settings}
+ root.innerHTML=`<header class="bar"><strong class="brand"><span class="logo">V</span>My Vocabulary</strong><nav>${['Home','My Vocabulary','Review','Settings'].map(p=>button(p,p,page===p?'active':'')).join('')}</nav>${button('＋ Add Word','Add Word','primary')}</header><main><div role="status" ${message?'':'hidden'}>${esc(message)}</div>${view[page]()}</main>`
+ message=''
+}
+function clearFilters(){query='';tag='';favorites=false}
+root.onclick=e=>{
+ const target=e.target.closest('[data-action]')
+ if(!target)return
+ const [action,id]=target.dataset.action.split(':')
+ if(action==='generate'){
+ const form=root.querySelector('form')
+ const word=norm(form.elements.term.value)
+ const sample=catalog.find(row=>norm(row[0])===word)
+ const feedback=root.querySelector('#feedback')
+ if(!sample){feedback.textContent='Sample unavailable. Enter meanings manually or save the term for later.';return}
+ const data=card(sample)
+ for(const k of keys)if(!form.elements[k].value)form.elements[k].value=data[k]
+ feedback.textContent='Sample ready. You can edit any field.'
+ return
+ }
+ if(action==='speak'){
+ const status=root.querySelector('[role=status]')
+ const fail=()=>{status.hidden=false;status.textContent='Speech unavailable in this browser.'}
+ try{const speech=new SpeechSynthesisUtterance((page==='Review'?current:state.cards[selected]).term);speech.lang='en-US';speech.onerror=fail;speechSynthesis.speak(speech)}catch{fail()}
+ return
+ }
+ if(action==='export'){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,cards:state.cards},null,2)],{type:'application/json'}))
+ link.download='my-vocabulary.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);return
+ }
+ if(action==='star'){const c=state.cards[id];c.fav=!c.fav;save()}
+ else if(action==='open'){selected=Number(id);page='detail'}
+ else if(action==='favorites')favorites=!favorites
+ else if(action==='clear')clearFilters()
+ else if(action==='reveal')shown=true
+ else if(action==='rate'){
+ current.due=Date.now()+[60000,600000,86400000,345600000][id]
+ state.count++;shown=false;save()
+ }else{
+ page=action;shown=false
+ if(page==='Add Word')selected=-1
+ if(page==='My Vocabulary')clearFilters()
+ }
+ render()
+}
+root.oninput=e=>{if(e.target.id==='search'){query=e.target.value;root.querySelector('#results').innerHTML=filtered()}}
+root.onchange=async e=>{
+ const {id,value,files}=e.target
+ if(id==='tag')tag=value
+ else if(['goal','script','prompt'].includes(id)){state[id]=id==='goal'?Number(value):value;save()}
+ else if(id==='import'&&files.length){
+ try{
+ const data=JSON.parse(await files[0].text())
+ if(data.version!==1||!Array.isArray(data.cards)||!data.cards.every(c=>keys.every(k=>typeof c[k]==='string')&&norm(c.term)&&Number.isFinite(c.due)&&typeof c.fav==='boolean'))throw Error()
+ const seen=new Set(state.cards.map(c=>norm(c.term)))
+ const added=data.cards.filter(c=>{const key=norm(c.term);if(seen.has(key))return false;seen.add(key);return true})
+ state.cards=added.concat(state.cards);message=added.length+' added, '+(data.cards.length-added.length)+' skipped.';save()
+ }catch{message='Choose a valid My Vocabulary JSON export.'}
+ }else return
+ render()
+}
+root.onsubmit=e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(e.target))
+ data.term=data.term.trim()
+ const feedback=root.querySelector('#feedback')
+ if(!data.term){feedback.textContent='Enter a term.';return}
+ if(state.cards.some((c,i)=>i!==selected&&norm(c.term)===norm(data.term))){feedback.textContent='Already in My Vocabulary. Open the existing card to edit it.';return}
+ if(selected<0){state.cards.unshift({...data,fav:false,due:0});selected=0}
+ else Object.assign(state.cards[selected],data)
+ page='detail';save();render()
+}
+render()
+})()
+</script>
+</html>
