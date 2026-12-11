@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type PointerEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen,
@@ -90,6 +90,10 @@ export default function App() {
   const [practiceFavorites, setPracticeFavorites] = useState(false);
   const [randomOrder, setRandomOrder] = useState(false);
   const [incoming, preview] = useState<Library & { textOnly?: boolean }>();
+  const swipe = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
+  const suppressTap = useRef(false);
+  const [drag, setDrag] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const lock = useRef(false);
   const epoch = useRef(0);
   const { cards, script, goal, prompt } = data;
@@ -301,6 +305,41 @@ export default function App() {
   function moveCard(offset: number) {
     setPosition(p => Math.max(0, Math.min(queue.length, p + offset)));
     reveal(false);
+  }
+  function swipeStart(e: PointerEvent<HTMLElement>) {
+    if (!review || busy || !e.isPrimary || e.pointerType === "mouse") return;
+    suppressTap.current = false;
+    if ((e.target as HTMLElement).closest("button, a, input")) return;
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, horizontal: false };
+  }
+  function swipeMove(e: PointerEvent<HTMLElement>) {
+    const start = swipe.current;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!start.horizontal) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+        swipe.current = null;
+        return;
+      }
+      if (Math.abs(dx) < 12 || Math.abs(dx) <= Math.abs(dy)) return;
+      start.horizontal = true;
+      suppressTap.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    setDrag(dx > 0 && position === 0 ? dx * 0.25 : dx);
+  }
+  function swipeEnd(e: PointerEvent<HTMLElement>, cancelled = false) {
+    const start = swipe.current;
+    if (!start || start.id !== e.pointerId) return;
+    swipe.current = null;
+    setDragging(false);
+    setDrag(0);
+    if (cancelled || !start.horizontal || busy) return;
+    const dx = e.clientX - start.x;
+    if (dx < -65) moveCard(1);
+    else if (dx > 65 && position > 0) moveCard(-1);
   }
   function reviewAgain(c: Entry) {
     void transaction(async () => {
@@ -726,7 +765,27 @@ export default function App() {
                     </>
                   )}
                 </div>
-                <section className="paper study grid gap-4 text-center">
+                <section
+                  className="paper study grid gap-4 text-center"
+                  style={review ? {
+                    touchAction: "pan-y pinch-zoom",
+                    transform: `translateX(${drag}px)`,
+                    transition: dragging ? "none" : "transform 180ms ease-out",
+                    userSelect: "none",
+                    WebkitUserSelect: "none",
+                  } : undefined}
+                  onPointerDown={swipeStart}
+                  onPointerMove={swipeMove}
+                  onPointerUp={e => swipeEnd(e)}
+                  onPointerCancel={e => swipeEnd(e, true)}
+                  onLostPointerCapture={e => swipeEnd(e, true)}
+                  onClick={e => {
+                    if (!review || (e.target as HTMLElement).closest("button, a, input")) return;
+                    if (suppressTap.current) { suppressTap.current = false; return; }
+                    if (!revealed) { tick(Date.now()); reveal(true); }
+                  }}
+                >
+                  {review && <small>Swipe left for next · right for previous</small>}
                   <small>{card.tag}</small>
                   <h1>
                     {!review || revealed
