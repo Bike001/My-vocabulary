@@ -945,7 +945,7 @@ export default function App() {
                         if (!file) return;
                         const input = e.currentTarget;
                         preview(undefined);
-                        setAutoDefine(false);
+                        setAutoDefine(ai);
                         const textOnly = /\.txt$/i.test(file.name);
                         try {
                           const content = await file.text();
@@ -1040,7 +1040,7 @@ export default function App() {
                           })
                         }
                       >
-                        <Check size={18} /> Confirm import
+                        <Check size={18} /> {ai && incoming.textOnly && autoDefine ? "Import & Generate" : "Confirm import"}
                       </button>
                     </>
                   )}
