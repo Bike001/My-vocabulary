@@ -268,14 +268,14 @@ export default function App() {
   const chinese = (c: Entry) => c[script] || c.zh || c.tw;
   const complete = (c: Entry) => !!(c.en.trim() || chinese(c).trim());
   const due = cards
-    .filter((c) => complete(c) && Date.parse(c.schedule.due) <= now)
+    .filter((c) => !c.done && complete(c) && Date.parse(c.schedule.due) <= now)
     .sort(
       (a, b) =>
         Number(!a.schedule.reps) - Number(!b.schedule.reps) ||
         Date.parse(a.schedule.due) - Date.parse(b.schedule.due),
     );
   const next = cards
-    .filter(complete)
+    .filter(c => !c.done && complete(c))
     .map((c) => Date.parse(c.schedule.due))
     .sort((a, b) => a - b)[0];
   const count = cards.reduce(
@@ -304,8 +304,19 @@ export default function App() {
   }
   function reviewAgain(c: Entry) {
     void transaction(async () => {
-      await save(replace({...c, schedule: {...c.schedule, due: new Date().toISOString()}}));
+      await save(replace({...c, done: false, schedule: {...c.schedule, due: new Date().toISOString()}}));
       notify("Word added to scheduled review.");
+    });
+  }
+  function markDone(c: Entry) {
+    void transaction(async () => {
+      await save(replace({...c, done: true}));
+      if (review && mode === "scheduled") {
+        setQueue(q => q.filter(id => id !== c.id));
+        setPosition(p => queue.slice(0, p).filter(id => id !== c.id).length);
+        reveal(false);
+      }
+      notify("Word marked as done.");
     });
   }
   const visible = cards.filter(
@@ -619,7 +630,7 @@ export default function App() {
                   </button>
                 )}
                 {visible.length ? (
-                  rows(visible)
+                  <><h2>Not Done ({visible.filter(c => !c.done).length})</h2>{rows(visible.filter(c => !c.done))}<h2>Done ({visible.filter(c => c.done).length})</h2>{rows(visible.filter(c => c.done))}</>
                 ) : (
                   <p>
                     {cards.length
@@ -803,9 +814,11 @@ export default function App() {
                     {mode === "free" && <button onClick={() => reviewAgain(card)}>Review again now</button>}
                   </div>
                 )}
-                {!review && complete(card) && <button className="soft" onClick={() => reviewAgain(card)}>Review again now</button>}
-                {review && mode === "scheduled" && revealed && Date.parse(card.schedule.due) > now && <p>This card is not due yet. Use Next or wait until its scheduled time.</p>}
-                {review && mode === "scheduled" && revealed && Date.parse(card.schedule.due) <= now && (
+                {!review && complete(card) && <button className="soft" onClick={() => reviewAgain(card)}>{card.done ? "Move back to review" : "Review again now"}</button>}
+                {(!review || (mode === "scheduled" && revealed)) && !card.done && complete(card) && <button className="soft" onClick={() => markDone(card)}>✓ Done</button>}
+                {!review && card.done && <p>Done · Excluded from scheduled review</p>}
+                {review && mode === "scheduled" && revealed && !card.done && Date.parse(card.schedule.due) > now && <p>This card is not due yet. Use Next or wait until its scheduled time.</p>}
+                {review && mode === "scheduled" && revealed && !card.done && Date.parse(card.schedule.due) <= now && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {choices(card, new Date(now)).map(
                       ({ rating, interval }) => (
