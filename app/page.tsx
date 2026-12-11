@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef, type PointerEvent } from "react";
+import { useEffect, useState, useRef, type TouchEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen,
@@ -306,40 +306,43 @@ export default function App() {
     setPosition(p => Math.max(0, Math.min(queue.length, p + offset)));
     reveal(false);
   }
-  function swipeStart(e: PointerEvent<HTMLElement>) {
-    if (!review || busy || !e.isPrimary || e.pointerType === "mouse") return;
+  function swipeStart(e: TouchEvent<HTMLElement>) {
     suppressTap.current = false;
-    if ((e.target as HTMLElement).closest("button, a, input")) return;
-    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, horizontal: false };
+    swipe.current = null;
+    if (!review || busy || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    swipe.current = { id: t.identifier, x: t.clientX, y: t.clientY, horizontal: false };
   }
-  function swipeMove(e: PointerEvent<HTMLElement>) {
+  function swipeMove(e: TouchEvent<HTMLElement>) {
     const start = swipe.current;
-    if (!start || start.id !== e.pointerId) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
+    if (!start) return;
+    if (e.touches.length !== 1) { swipeEnd(e, true); return; }
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
     if (!start.horizontal) {
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
-        swipe.current = null;
-        return;
-      }
-      if (Math.abs(dx) < 12 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe.current = null; return; }
+      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
       start.horizontal = true;
       suppressTap.current = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(true);
     }
     setDrag(dx > 0 && position === 0 ? dx * 0.25 : dx);
   }
-  function swipeEnd(e: PointerEvent<HTMLElement>, cancelled = false) {
+  function swipeEnd(e: TouchEvent<HTMLElement>, cancelled = false) {
     const start = swipe.current;
-    if (!start || start.id !== e.pointerId) return;
     swipe.current = null;
     setDragging(false);
     setDrag(0);
-    if (cancelled || !start.horizontal || busy) return;
-    const dx = e.clientX - start.x;
-    if (dx < -65) moveCard(1);
-    else if (dx > 65 && position > 0) moveCard(-1);
+    if (!start || cancelled || busy) return;
+    const t = Array.from(e.changedTouches).find(t => t.identifier === start.id);
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 35 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+    suppressTap.current = true;
+    if (dx < 0) moveCard(1);
+    else if (position > 0) moveCard(-1);
   }
   function reviewAgain(c: Entry) {
     void transaction(async () => {
@@ -774,11 +777,17 @@ export default function App() {
                     userSelect: "none",
                     WebkitUserSelect: "none",
                   } : undefined}
-                  onPointerDown={swipeStart}
-                  onPointerMove={swipeMove}
-                  onPointerUp={e => swipeEnd(e)}
-                  onPointerCancel={e => swipeEnd(e, true)}
-                  onLostPointerCapture={e => swipeEnd(e, true)}
+                  onTouchStart={swipeStart}
+                  onTouchMove={swipeMove}
+                  onTouchEnd={e => swipeEnd(e)}
+                  onTouchCancel={e => swipeEnd(e, true)}
+                  onClickCapture={e => {
+                    if (suppressTap.current) {
+                      suppressTap.current = false;
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }
+                  }}
                   onClick={e => {
                     if (!review || (e.target as HTMLElement).closest("button, a, input")) return;
                     if (suppressTap.current) { suppressTap.current = false; return; }
