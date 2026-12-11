@@ -151,8 +151,8 @@ export default function App() {
     };
   }, [screen, incoming, login]);
   useEffect(() => {
-    if (screen !== "Review" || revealed) return;
-    const timer = setInterval(() => tick(Date.now()), 10000);
+    if (screen !== "Review") return;
+    const timer = setInterval(() => tick(Date.now()), 250);
     return () => clearInterval(timer);
   }, [screen, revealed]);
   async function transaction(task: () => Promise<void>) {
@@ -796,15 +796,16 @@ export default function App() {
                     </>
                   )}
                 </section>
-                {review && mode === "free" && (
+                {review && (
                   <div className="flex flex-wrap gap-2">
                     <button className="soft" disabled={position === 0} onClick={() => moveCard(-1)}>Previous</button>
                     <button className="soft" onClick={() => moveCard(1)}>{position + 1 === queue.length ? "Finish" : "Next"}</button>
-                    <button onClick={() => reviewAgain(card)}>Review again now</button>
+                    {mode === "free" && <button onClick={() => reviewAgain(card)}>Review again now</button>}
                   </div>
                 )}
                 {!review && complete(card) && <button className="soft" onClick={() => reviewAgain(card)}>Review again now</button>}
-                {review && mode === "scheduled" && revealed && (
+                {review && mode === "scheduled" && revealed && Date.parse(card.schedule.due) > now && <p>This card is not due yet. Use Next or wait until its scheduled time.</p>}
+                {review && mode === "scheduled" && revealed && Date.parse(card.schedule.due) <= now && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {choices(card, new Date(now)).map(
                       ({ rating, interval }) => (
@@ -814,6 +815,7 @@ export default function App() {
                           onClick={() =>
                             transaction(async () => {
                               const time = new Date();
+                              if (Date.parse(card.schedule.due) > +time) return;
                               const { schedule } = choices(card, time)[
                                 rating - 1
                               ];
@@ -832,7 +834,9 @@ export default function App() {
                                   ],
                                 }),
                               );
-                              moveCard(1);
+                              if (rating === 1) setQueue(q => [...q, card.id]);
+                              setPosition(p => p + 1);
+                              reveal(false);
                             })
                           }
                         >
